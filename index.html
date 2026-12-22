@@ -67,7 +67,7 @@ ul{padding-left:1.2em}li{margin:6px 0}
   <div class="hero">
     <div>
       <h1>Haunted <span>Salvation</span></h1>
-      <p class="updated" id="updated">Last updated: December 17, 2026, 10:38 PM Mountain Time (test 21)</p>
+      <p class="updated" id="updated">Last updated: December 22, 2026, Mountain Time (test 25)</p>
       <p class="lede">A horror shooter you play by sound alone. Put on headphones, pick a difficulty, and listen.</p>
       <p class="lede">Recommended for ages 13 and up: horror and fantasy gun violence. See the help page for details.</p>
     </div>
@@ -83,6 +83,7 @@ ul{padding-left:1.2em}li{margin:6px 0}
 
   <h2>Start</h2>
   <p><label for="lvl">Starting level</label> <select id="lvl"></select></p>
+  <p><label for="pchar">Your character's voice</label> <select id="pchar"><option value="">Ask me when the game starts</option><option value="m">Male</option><option value="f">Female</option><option value="d">Default sounds</option></select></p>
   <label><input type="checkbox" id="srmode"> Send announcements to my screen reader instead of the game's own voice. On a computer, use this with the keyboard controls. On a phone with your screen reader on, it also makes a double tap on a menu choice select it.</label>
   <div class="start">
     <button data-diff="easy">Easy</button>
@@ -235,16 +236,65 @@ const SAMPLE_NAMES=['hs_bodyfall','w_shell1','w_shell2','w_shell3','w_shell4','w
 const SAMPLES={};
 /* Sounds named only in one level's data load just for that level; everything the game code itself uses stays loaded. */
 const LV_SND=(()=>{try{const src=[...document.scripts].map(x=>x.textContent).find(t=>t.includes('const LEVELS=['))||'';const a=src.indexOf('const LEVELS=['),b=src.indexOf('\n];',a);if(a<0||b<0)return null;
-  let code=src.slice(0,a)+src.slice(b+3);code=code.replace(/const SAMPLE_NAMES=\[[\s\S]*?\];/,'').replace(/const MUSIC_TITLES=\{[\s\S]*?\};/,'');
+  let code=src.slice(0,a)+src.slice(b+3);code=code.replace(/const SAMPLE_NAMES=\[[\s\S]*?\];/,'').replace(/const MUSIC_TITLES=\{[\s\S]*?\};/,'').replace(/const SND_SEC=\{[\s\S]*?\};/,'');
   const inq=(n,t)=>t.includes("'"+n+"'")||t.includes('"'+n+'"')||t.includes('`'+n+'`');
   const per=LEVELS.map(L=>{const t=JSON.stringify(L);const u=new Set(SAMPLE_NAMES.filter(n=>t.includes('"'+n+'"')));if(L.pend&&L.pend.length)['x_rope1','x_rope2','x_rope3','x_swoosh1','x_swoosh2','x_swing1','x_swing2','x_swing3'].forEach(n=>u.add(n));return u;});
   const only=new Set();per.forEach(S=>S.forEach(n=>{if(!inq(n,code))only.add(n);}));return {per,only};}catch(e){return null;}})();
+/* seconds of stereo audio in each long sound (8 s or more), measured from the files; used to keep phones' decoded audio small. Regenerate when long sounds are added. */
+const SND_SEC={"ag_walkcarpet":19.0,"gw_bonewhispers":90.1,"gw_candle":30.2,"gw_ghost1":38.4,"gw_ghostsing":155.2,"gw_ghostsing_loft":149.9,"gw_spiritwind":12.1,"gw_tombghost":13.2,"hs_bellhit1":10.0,"hs_bellhit2":12.0,"hs_bellmandrip":22.1,"hs_bishop_attack":9.0,"hs_bishop_attack2":10.2,"hs_bishop_death":27.5,"hs_bishop_death2":29.2,"hs_bishop_idle":11.7,"hs_bishop_idle2":12.6,"hs_bishop_sight":14.8,"hs_bishop_sight2":15.8,"hs_bubbles":10.2,"hs_cavedrip":23.6,"hs_crosier":12.0,"hs_crosier2":13.0,"hs_crowdpanic":24.7,"hs_drygrass":15.1,"hs_harshwind":13.4,"hs_heartdeath":8.1,"hs_heartroar":8.1,"hs_heartvo":9.2,"hs_lapping":45.1,"hs_magicrev":8.1,"hs_magicwind":8.0,"hs_quill":80.5,"hs_rainrev":79.0,"hs_register":13.8,"hs_riverwhisper":90.2,"hs_sanctus":50.0,"hs_sanctusrev":48.6,"hs_suckwind":32.2,"hs_warp":31.8,"hs_wchains":27.8,"hs_woodbreak":8.1,"mephisto":32.0,"p_clock":10.0,"rain":40.5,"s_tectonic":12.3,"u_bellsunk":8.8,"u_bonechoir":31.2,"u_dead":8.0,"u_ghostly":32.9,"u_heart":18.0,"u_rainup":40.5,"u_river":15.1,"vc_laugh":10.9,"w_bigriver":48.0,"w_blow":8.4,"w_blowbed":14.8,"w_cold":20.0,"w_ghostwhispers":23.5,"w_ghostwind":27.2,"w_winter":19.4,"x_bellmuffled":31.5,"x_churchbell":31.5,"y_bellrain":17.9,"y_cavedrip":8.3,"y_choirverb":26.5,"y_fountain":11.7,"y_tunnelrain":10.3,"d_belfry":48.1,"d_bellboss":29.2,"d_choirloft":45.0,"d_cloister":53.4,"d_sanctuary":56.1,"d_towerstair":45.8,"h_balcony":76.9,"h_balconytheme":107.1,"h_bellman":72.8,"h_bonechoir":79.0,"h_boss":30.5,"h_chapelinverted":77.5,"h_churchyard":83.6,"h_crypt":48.1,"h_cryptdark":55.8,"h_gallerygreek":107.0,"h_ghostloft":155.3,"h_heart":112.5,"h_mausoleum":43.0,"h_nave":124.0,"h_navedark":100.0,"h_northaisle":113.2,"h_ossuary":52.1,"h_rivernames":78.8,"h_sacristy":48.1,"h_sacristycello":89.1,"h_sacristydark":54.6,"h_sacristyworn":89.1,"h_sacsuspense":58.2,"h_sunkenbells":150.0,"h_vestry":74.1,"h_vestrylament":93.1,"m_graveyard":57.6};
+/* sounds nothing in the game plays any more (replaced versions kept on disk): never loaded, on any device */
+const SND_UNUSED=(()=>{try{const src=[...document.scripts].map(x=>x.textContent).find(t=>t.includes('const LEVELS=['))||'';
+  const code=src.replace(/const SAMPLE_NAMES=\[[\s\S]*?\];/,'').replace(/const MUSIC_TITLES=\{[\s\S]*?\};/,'').replace(/const SND_SEC=\{[\s\S]*?\};/,'');
+  const dyn=[...code.matchAll(/['"`]([a-z0-9_]{2,})['"`]\s*\+/g),...code.matchAll(/`([a-z0-9_]{2,})\$\{/g)].map(m=>m[1]);
+  return new Set(SAMPLE_NAMES.filter(n=>!new RegExp('(^|[^a-z0-9_])'+n+'([^a-z0-9_]|$)').test(code)&&!dyn.some(d=>n.startsWith(d))));}catch(e){return new Set();}})();
+/* phones (MEMLOW): a level's long sounds and its area music load only near where they play, and are freed again once you are well past,
+   so decoded audio stays small (iPhone Safari stops all audio when a page holds too much). Desktop loads everything as before.
+   localStorage hsgMemLow = '1' or '0' forces it on or off. */
+const MEMLOW=(()=>{try{const f=localStorage.getItem('hsgMemLow');if(f==='1')return true;if(f==='0')return false;}catch(e){}return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent||''));})();
+let LAZY=null;
+function lazyBuild(){LAZY=null;if(!MEMLOW||!LV_SND)return;const L=LEVELS[lvl],M=L.map,h=M.length,w=M[0].length;let sx=0,sy=0,ex=0,ey=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(M[y][x]==='S'){sx=x;sy=y;}else if(M[y][x]==='E'){ex=x;ey=y;}}
+  const D=new Int32Array(w*h).fill(-1),q=[ex+ey*w];D[q[0]]=0;for(let i=0;i<q.length;i++){const c=q[i],x=c%w,y=(c-x)/w;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h||M[ny][nx]==='#')continue;const k=nx+ny*w;if(D[k]<0){D[k]=D[c]+1;q.push(k);}}}
+  const SD=D[sx+sy*w],stepAt=(x,y)=>{x=Math.round(x);y=Math.round(y);for(let r=0;r<=3;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const d=D[X+Y*w];if(d>=0)return SD-d;}return null;};
+  const AR=L.areas||[],areaR=k=>{const i=AR.findIndex(a=>a[1]===k);return i<0?null:[AR[i][0],i+1<AR.length?AR[i+1][0]-1:SD];};
+  const harvest=node=>{const out=[],num=v=>typeof v==='number',xy=(x,y)=>{const st=stepAt(x,y);if(st!==null)out.push([st,st]);};
+    const keys=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return;if(Array.isArray(o.at)&&num(o.at[0]))xy(o.at[0],o.at[1]);else if(num(o.at))out.push([o.at,o.at]);
+      if(Array.isArray(o.span))out.push([Math.min(...o.span),Math.max(...o.span)]);if(Array.isArray(o.steps)&&o.steps.length)out.push([Math.min(...o.steps),Math.max(...o.steps)]);
+      if(num(o.from)||num(o.to))out.push([num(o.from)?o.from:o.to,num(o.to)?o.to:o.from]);if(num(o.st))out.push([o.st,o.st]);if(num(o.x)&&num(o.y))xy(o.x,o.y);};
+    if(Array.isArray(node)){if(num(node[0])&&num(node[1]))xy(node[0],node[1]);node.forEach(keys);}else keys(node);return out;};
+  const R=new Map();
+  for(const n of LV_SND.per[lvl]){if(!LV_SND.only.has(n)||(SND_SEC[n]||0)<8)continue;const tag='"'+n+'"',out=[];let unk=false;
+    const walk=node=>{if(!node||typeof node!=='object'||!JSON.stringify(node).includes(tag))return false;let any=false;
+      if(Array.isArray(node))node.forEach(v=>{if(walk(v))any=true;});else for(const k in node){const v=node[k];if(typeof v==='object'&&v&&JSON.stringify(v).includes(tag)){const ar=areaR(k);if(ar){out.push(ar);any=true;}else if(walk(v))any=true;}}
+      if(any)return true;const got=harvest(node);if(got.length)out.push(...got);else unk=true;return true;};
+    walk(L);if(unk||!out.length)continue;R.set(n,[Math.min(...out.map(r=>r[0])),Math.max(...out.map(r=>r[1]))]);}
+  const mus=new Map();Object.entries(L.roomAudio||{}).forEach(([k,n])=>{if(!n)return;const ar=areaR(k)||[1e9,1e9];const o=mus.get(n);mus.set(n,o?[Math.min(o[0],ar[0]),Math.max(o[1],ar[1])]:ar);});
+  /* boss tracks (def.bossMusic) load near their boss; the level's bossAudio stays loaded */
+  const lvTxt=JSON.stringify(L),present=new Set();for(const row of M)for(const c of row)if(EN[c])present.add(c);(lvTxt.match(/"[A-Za-z]"/g)||[]).forEach(q=>{const c=q[1];if(EN[c])present.add(c);});
+  {let grow=true;while(grow){grow=false;present.forEach(c=>{const d=EN[c];(d.summon||[]).flat().concat(d.strikes?d.strikes.flat():[]).forEach(x=>{if(EN[x]&&!present.has(x)){present.add(x);grow=true;}});});}}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const d=EN[M[y][x]];if(d&&d.bossMusic&&d.bossMusic!==L.bossAudio){const st=stepAt(x,y),o=mus.get(d.bossMusic);if(st!==null)mus.set(d.bossMusic,o?[Math.min(o[0],st-15),Math.max(o[1],st+5)]:[st-15,st+5]);}}
+  /* voices of enemy types this level never has: not loaded on phones */
+  const absent=new Set();{const src=[...document.scripts].map(x=>x.textContent).find(t=>t.includes('const LEVELS=['))||'';const cnt=(t,n)=>t.split("'"+n+"'").length-1+t.split('"'+n+'"').length-1;
+    const enTxt=Object.keys(EN).map(k=>[k,JSON.stringify(EN[k])]);SAMPLE_NAMES.forEach(n=>{if(SND_UNUSED.has(n))return;const users=enTxt.filter(([k,t])=>t.includes('"'+n+'"'));if(!users.length||users.some(([k])=>present.has(k)))return;
+      const inEn=users.reduce((a,[k,t])=>a+t.split('"'+n+'"').length-1,0);if(cnt(src,n)-1<=inEn)absent.add(n);});}
+  LAZY={R,mus,SD,stepAt,t:0,absent};}
+const LZ_AHEAD=32,LZ_BACK=15,LZ_KEEP_AHEAD=45,LZ_KEEP_BACK=28;
+const lazyWant=(r,st)=>st>=r[0]-LZ_AHEAD&&st<=r[1]+LZ_BACK,lazyKeep=(r,st)=>st>=r[0]-LZ_KEEP_AHEAD&&st<=r[1]+LZ_KEEP_BACK;
+/* is this sound or track one that waits until you are near? (st = the step you are at, or will start at) */
+function lazyHeld(n,st){if(!LAZY)return false;if(LAZY.absent.has(n))return true;const r=LAZY.R.get(n)||(!musKeep(n)&&LAZY.mus.get(n));return !!r&&!lazyWant(r,st);}
+function musKeep(n){const L=LEVELS[lvl];if(n===L.bossAudio)return true;return !!enemies&&enemies.some(e=>!e.dead&&e.alert&&e.def.bossMusic===n);}
+function lazyTick(dt){if(!LAZY||!player||!exitDist)return;LAZY.t-=dt;if(LAZY.t>0)return;LAZY.t=0.5;const st=startDist-at(exitDist,player.x,player.y),busyN=new Set([rmus&&rmus.n,roomAmb&&roomAmb.n].filter(Boolean)),want=[];
+  const one=(n,r,url)=>{if(lazyWant(r,st)){if(!SAMPLES[n]&&!SND_FAIL.has(n))want.push([n,url]);}else if(!lazyKeep(r,st)&&SAMPLES[n]&&!busyN.has(n))delete SAMPLES[n];};
+  LAZY.R.forEach((r,n)=>one(n,r,`sounds/${n}.mp3`));LAZY.mus.forEach((r,n)=>{if(!musKeep(n))one(n,r,musUrl(n));});
+  {const ia=LEVELS[lvl].introAudio;if(ia&&SAMPLES[ia]&&!LAZY.mus.has(ia)&&!busyN.has(ia)&&!musKeep(ia))delete SAMPLES[ia];}
+  {const L=LEVELS[lvl],an=L.areas&&L.areas[rooms.k]?L.areas[rooms.k][1]:'',ra=L.roomAmb&&L.roomAmb[an];if(ra&&SAMPLES[ra[0]]&&(!roomAmb||roomAmb.n!==ra[0]))setRoomAmb(null,now());}
+  want.sort((a,b)=>{const ra=LAZY.R.get(a[0])||LAZY.mus.get(a[0]),rb=LAZY.R.get(b[0])||LAZY.mus.get(b[0]);return Math.abs(ra[0]-st)-Math.abs(rb[0]-st);});if(want.length)loadList(want);}
 /* music kept with the other sounds (like the original Haunted Salvation track) loads from sounds/, the rest from sounds/music/ */
 const musUrl=n=>SAMPLE_NAMES.includes(n)?`sounds/${n}.mp3`:`sounds/music/${n}.mp3`;
 const lvMusic=L=>[...new Set([...Object.values(L.roomAudio||{}),L.bossAudio,L.introAudio,...(L.extraMusic||[])])].filter(Boolean);
 const FD_NAMES=["dsposit1", "dsposit2", "dsposit3", "dspodth1", "dspodth2", "dspodth3", "dspopain", "dsposact", "dsbgsit1", "dsbgsit2", "dsbgdth1", "dsbgdth2", "dsbgact", "dssgtsit", "dssgtdth", "dsdmpain", "dsdmact", "dssgtatk", "dscacsit", "dscacdth", "dsbrssit", "dsbrsdth", "dskntsit", "dskntdth", "dscybsit", "dscybdth", "dsskesit", "dsskedth", "dsskeact", "dsskepch", "dsskeatk", "dsskeswg", "dsbspsit", "dsbspdth", "dsbspact", "dsbspwlk", "dssklatk", "dsspisit", "dsspidth", "dsbossit", "dsbosdth", "dsbospn", "dsbospit", "dsboscub", "dsmansit", "dsmandth", "dsmnpain", "dsvilsit", "dsvildth", "dsvipain", "dsvilact", "dsvilatk", "dspistol", "dsshotgn", "dssgcock", "dsdshtgn", "dsdbopn", "dsdbload", "dsdbcls", "dsplasma", "dsrlaunc", "dsbarexp", "dsrxplod", "dsbfg", "dsfirsht", "dsfirxpl", "dsclaw", "dsplpain", "dspldeth", "dstelept", "dswpnup", "dshoof", "dsmetal"];
 const NM_NAMES=['nm_ring','pc_f_breath1','pc_f_breath2','pc_f_breath3','pc_f_breath4','pc_f_breath5','pc_f_breath6','pc_m_breath1','pc_m_breath2','pc_m_breath3','pc_m_breath4'];
-const SND_LIST=()=>[...FD_NAMES.map(n=>[n,`sounds/fd/${n}.mp3`]),...SAMPLE_NAMES.filter(n=>!LV_SND||!LV_SND.only.has(n)||LV_SND.per[lvl].has(n)).map(n=>[n,`sounds/${n}.mp3`]),...NM_NAMES.map(n=>[n,`nm_sounds/${n}.mp3`])];let SND_FAIL=new Map(),sndNoticed=false;
+const SND_LIST=()=>[...FD_NAMES.map(n=>[n,`sounds/fd/${n}.mp3`]),...SAMPLE_NAMES.filter(n=>!SND_UNUSED.has(n)&&(!LV_SND||!LV_SND.only.has(n)||LV_SND.per[lvl].has(n))).map(n=>[n,`sounds/${n}.mp3`]),...NM_NAMES.map(n=>[n,`nm_sounds/${n}.mp3`])];let SND_FAIL=new Map(),sndNoticed=false;
 const sndCount=()=>SND_LIST().filter(([n])=>SAMPLES[n]).length;
 let SND_BUNDLE=null;const isLocalFile=location.protocol==='file:';
 /* Those Who Stayed sounds go in a second sound bundle so each file stays under 20 MB */
@@ -253,26 +303,30 @@ const BUNDLES={};function bundle(music){const file=['sounds/bundle.js','sounds/m
 function getBytes(url){if(!isLocalFile)return fetch(url).then(r=>{if(!r.ok)throw new Error('error '+r.status);return r.arrayBuffer();});
   return bundle(url.startsWith('nm_sounds/')?5:/^sounds\/music\/([dh]|gw)_/.test(url)?2:/^sounds\/music\/m_/.test(url)?4:url.startsWith('sounds/music/')?1:SND2_RE.test(url)?3:0).then(B=>{const s=B[url];if(!s)throw new Error('not in bundle');const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;});}
 function loadOne(n,url,tries){return getBytes(url).then(b=>new Promise((res,rej)=>{try{const pr=ac.decodeAudioData(b,res,e=>rej(new Error('could not decode')));if(pr&&pr.catch)pr.catch(()=>{});}catch(e){rej(e);}}))
-  .then(buf=>{SAMPLES[n]=buf;SND_FAIL.delete(n);}).catch(e=>{if(tries>0)return new Promise(r=>setTimeout(r,1500)).then(()=>loadOne(n,url,tries-1));SND_FAIL.set(n,(e&&e.message)||'blocked');});}
+  .then(buf=>{SAMPLES[n]=buf;SND_FAIL.delete(n);}).catch(e=>{if(tries>0)return new Promise(r=>setTimeout(r,1500)).then(()=>loadOne(n,url,tries-1));SND_FAIL.set(n,e instanceof TypeError?'download failed ('+e.message+')':(e&&e.message)||'blocked');});}
 const INFLIGHT=new Map();
 function loadOnce(n,url){if(SAMPLES[n])return Promise.resolve();if(INFLIGHT.has(n))return INFLIGHT.get(n);const p=loadOne(n,url,2).then(()=>{INFLIGHT.delete(n);},()=>{INFLIGHT.delete(n);});INFLIGHT.set(n,p);return p;}
 function loadList(list){loadListP(list);}
-function loadListP(list){return new Promise(res=>{let i=0,active=0,done=0;if(!list.length){res();return;}const next=()=>{while(active<6&&i<list.length){const [n,url]=list[i++];active++;loadOnce(n,url).then(()=>{active--;done++;if(done>=list.length)res();else next();});}};next();});}
+function loadListP(list){return new Promise(res=>{let i=0,active=0,done=0;if(!list.length){res();return;}const next=()=>{while(active<(MEMLOW?2:6)&&i<list.length){const [n,url]=list[i++];active++;loadOnce(n,url).then(()=>{active--;done++;if(done>=list.length)res();else next();});}};next();});}
 /* free the other levels' sounds and music, keep this level's */
 function releaseSounds(){if(!LV_SND)return;const keep=LV_SND.per[lvl],mus=new Set(lvMusic(LEVELS[lvl]));
   LV_SND.only.forEach(n=>{if(!keep.has(n))delete SAMPLES[n];});
   Object.keys(MUSIC_TITLES).forEach(n=>{if(!mus.has(n)&&!(rmus&&rmus.n===n)&&!SAMPLE_NAMES.includes(n))delete SAMPLES[n];});}
-function needList(){const L=LEVELS[lvl],ia=L.introAudio,m=lvMusic(L).filter(n=>!SAMPLES[n]).map(n=>[n,musUrl(n)]);
-  m.sort((x,y)=>(y[0]===ia)-(x[0]===ia));return [...m,...SND_LIST().filter(([n])=>!SAMPLES[n]&&!SND_FAIL.has(n))];}
+function needList(){const L=LEVELS[lvl],ia=L.introAudio;lazyBuild();const st0=ckGo&&L.ckpt?L.ckpt:0,held=n=>lazyHeld(n,st0)&&(!ckGo||!L.ckpt||lazyHeld(n,0)),m=lvMusic(L).filter(n=>!SAMPLES[n]&&(n===ia||!held(n))).map(n=>[n,musUrl(n)]);
+  m.sort((x,y)=>(y[0]===ia)-(x[0]===ia));return [...m,...SND_LIST().filter(([n])=>!SAMPLES[n]&&!SND_FAIL.has(n)&&!held(n))];}
 /* the loading screen: same as the intro screen, but it just says Loading game */
 let loadingTok=0;
 function startLevel(after){releaseSounds();const need=needList();if(!need.length){after();return;}const tok=++loadingTok;state='loading';holdMove=0;
   speak('Loading game...',true);
   const slow=setTimeout(()=>{if(state==='loading'&&tok===loadingTok)speak('Still loading.',false);},12000);
   const go=()=>{clearTimeout(slow);if(state==='loading'&&tok===loadingTok)after();};loadListP(need).then(go);setTimeout(go,45000);}
-function loadSamples(){loadList(SND_LIST());setTimeout(()=>{const ok=sndCount(),tot=SND_LIST().length;syncOpts();if(!sndNoticed&&ok<tot*0.5&&state!=='menu'){sndNoticed=true;speak(`Only ${ok} of ${tot} recorded sounds loaded on this device, so you are hearing the game's built-in versions instead. Options has a Recorded sounds button that tries again.`,false);}},20000);}
-function soundStatus(retry){const ok=sndCount(),tot=SND_LIST().length,fails=[...SND_FAIL.entries()];if(retry&&ok<tot)loadList(SND_LIST().filter(([n])=>!SAMPLES[n]));
-  return `${ok} of ${tot} recorded sounds loaded.`+(ok<tot?` ${fails.length?`Not loaded: ${fails.slice(0,4).map(([n,m])=>n+', '+m).join('; ')}${fails.length>4?`, and ${fails.length-4} more`:''}.`:''} Trying again now.`:'');}
+function loadSamples(){lazyBuild();loadList(SND_LIST().filter(([n])=>!lazyHeld(n,0)));const rep=()=>{syncOpts();if(state==='menu')return;const R=sndReport();if(!R.fail.length&&!R.wait)return;speak(R.text,false);return true;};setTimeout(()=>{if(rep())setTimeout(rep,40000);},20000);}
+/* honest sound loading report: loaded, still loading, failed (with the reason), and on phones the ones that wait until you are near */
+function sndReport(){const st=player&&exitDist?startDist-at(exitDist,player.x,player.y):0,all=SND_LIST(),held=all.filter(([n])=>!SAMPLES[n]&&lazyHeld(n,st)).length,list=all.filter(([n])=>SAMPLES[n]||!lazyHeld(n,st)),ok=list.filter(([n])=>SAMPLES[n]).length,fail=list.filter(([n])=>!SAMPLES[n]&&SND_FAIL.has(n)).map(([n])=>[n,SND_FAIL.get(n)]),wait=list.length-ok-fail.length;
+  let text=`${ok} of ${list.length} recorded sounds loaded.`;if(wait)text+=` ${wait} still loading.`;if(fail.length)text+=` ${fail.length} could not load, so the game uses its built-in versions of those. ${fail.slice(0,4).map(([n,m])=>n+': '+m).join('. ')}${fail.length>4?`. And ${fail.length-4} more`:''}.`;if(held)text+=` ${held} more load when you get near where they play.`;if(wait||fail.length)text+=' Options, Recorded sounds, reads this again and retries.';
+  return {ok,tot:list.length,wait,fail,held,text};}
+function soundStatus(retry){const R=sndReport();if(retry&&(R.fail.length||R.wait)){R.fail.forEach(([n])=>SND_FAIL.delete(n));const st=player&&exitDist?startDist-at(exitDist,player.x,player.y):0;loadList(SND_LIST().filter(([n])=>!SAMPLES[n]&&!lazyHeld(n,st)));}
+  return R.text+(retry&&(R.fail.length||R.wait)?' Trying again now.':'');}
 function playSample(n,out,{g=1,rate=1,offset=0,dur=0,loop=false,fade=0}={}){const b=SAMPLES[n];if(!b)return null;const t=now(),s=ac.createBufferSource(),e=G(0);s.buffer=b;s.loop=loop;s.playbackRate.value=rate;
   e.gain.setValueAtTime(0.0001,t);e.gain.exponentialRampToValueAtTime(g,t+(fade||0.03));chain(s,e,out);
   if(dur){e.gain.setValueAtTime(g,t+Math.max(0.05,dur-0.15));e.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.start(t,offset);s.stop(t+dur+0.05);}else s.start(t,offset);
@@ -444,9 +498,17 @@ const fdp=(n,o,g=1,rate=1,delay=0)=>{if(!SAMPLES[n])return false;if(delay)setTim
 /* ===== your character: Male, Female or Default Sounds (the Freedoom pain and death sounds) ===== */
 function setChar(c){settings.pchar=(c==='m'||c==='f'||c==='d')?c:'';try{if(settings.pchar)localStorage.setItem('hsgChar',settings.pchar);else localStorage.removeItem('hsgChar');}catch(e){}const el=$('pchar');if(el)el.value=settings.pchar;}
 let charAsk=null;
-function askChar(then){const say=()=>speak('Choose your character: male, female, or default sounds. '+(lastInput==='keys'?'Press the up arrow for male, the down arrow for female, or the right arrow for default sounds.':'Swipe up with one finger for male, down for female, or right for default sounds.'));
-  charAsk={t0:now(),say,pick(d){if(now()-this.t0<3)return;const c=d==='up'?'m':d==='down'?'f':d==='right'?'d':'';if(!c){if(now()-this.t0>2)this.say();return;}charAsk=null;setChar(c);try{SND.confirm();}catch(e){}
-    speak(c==='m'?'Male.':c==='f'?'Female.':'Default sounds.',false);if(then)setTimeout(then,1400);}};say();}
+/* the character question. Timing uses the page clock (performance.now), not the audio clock: on iPhone the audio clock can sit frozen
+   (context suspended or interrupted), which used to drop every swipe silently. Three real buttons also appear, so it can be answered with VoiceOver on. */
+const wnow=()=>performance.now()/1000;
+function charBox(on){let b=document.getElementById('charbox');if(!on){if(b)b.remove();return;}if(b)return;b=document.createElement('div');b.id='charbox';b.setAttribute('role','group');b.setAttribute('aria-label','Choose your character');
+  b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:50;display:flex;gap:8px;padding:10px;background:#111213;touch-action:manipulation';
+  [['m','Male'],['f','Female'],['d','Default sounds']].forEach(([c,t])=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.style.cssText='flex:1;min-height:64px;font-size:18px';
+    x.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();wakeAudio();if(charAsk)charAsk.pick(c==='m'?'up':c==='f'?'down':'right',true);});b.appendChild(x);});
+  document.body.appendChild(b);}
+function askChar(then){const say=()=>speak('Choose your character: male, female, or default sounds. '+(lastInput==='keys'?'Press the up arrow for male, the down arrow for female, or the right arrow for default sounds.':'Swipe up with one finger for male, down for female, or right for default sounds. With a screen reader on, use the Male, Female and Default sounds buttons at the top of the screen.'));
+  charAsk={t0:wnow(),say,pick(d,btn){if(!btn&&wnow()-this.t0<1)return;const c=d==='up'?'m':d==='down'?'f':d==='right'?'d':'';if(!c){if(wnow()-this.t0>2)this.say();return;}charAsk=null;charBox(false);setChar(c);try{SND.confirm();}catch(e){}
+    speak(c==='m'?'Male.':c==='f'?'Female.':'Default sounds.',false);if(then)setTimeout(then,1400);}};charBox(true);say();}
 const PCV={last:'',t:0};function pcPick(kind){const c=settings.pchar;if(c!=='m'&&c!=='f')return null;let L=SAMPLE_NAMES.filter(n=>n.startsWith('pc_'+c+'_'+kind)&&SAMPLES[n]);
   if(L.length>1)L=L.filter(n=>n!==PCV.last);if(!L.length)return null;const n=pick(L);PCV.last=n;return n;}
 {const _hurt=SND.hurt,_pdeath=SND.pdeath;
@@ -640,7 +702,7 @@ const LEVEL_TRACKS={
 let bossMode=false,curTrack='';
 const MUSIC_TITLES={m_graveyard:'Nocturne for the Buried',h_churchyard:'No One Comes Here',h_mausoleum:'Sealed In',h_vestry:'The Council Sits',h_vestrylament:'Lament in the Vestry',h_northaisle:'The Clock in the Aisle',h_chapelinverted:'The Nave, Upside Down',h_sacristycello:'What the Cupboards Keep',h_sacristyworn:'What the Cupboards Keep',h_heart:'The Organ That Beats',h_bellman:'The Bell Beneath the Water',h_bonechoir:'The Bone Choir',h_sunkenbells:'Hymn for the Sunken Bells',h_rivernames:'The Current Carries Them',gw_ghostsing:'Ghostly Singing',mephisto:"David Law's Haunted Salvation theme",d_cloister:'The Wet Cloister',d_sanctuary:'Sanctuary of Ash',d_choirloft:'Voices in the Loft',d_towerstair:'The Long Climb',d_belfry:'Storm Over the Bells',d_bellboss:'Toll of the Damned',h_nave:'The Forgotten Nave',h_navedark:'The Forgotten Nave',h_gallerygreek:'Chorus of the Condemned',h_balconytheme:'Chorus of the Condemned',h_ghostloft:'Ghost Atmosphere',h_balcony:'Gallery of the Condemned',h_sacristy:'Among the Vestments',h_sacristydark:'Among the Vestments',h_sacsuspense:'Among the Vestments',h_ossuary:'Halls of Bone',h_cryptdark:'Halls of Bone, Hushed',h_crypt:'The Seven Heretics',h_boss:'Wrath Beneath Saint Mary'};
 const MUS_GAIN=0.6,MUS_LOOP={h_mausoleum:3.0};/* music that wraps the room like the Heart's heartbeat: played through the world (sfx) bus with the room's reverb, not the quiet music bus; level relative to music volume 5 */ const MUS_WRAP={h_heart:2.83},MUS_TRIM={h_sunkenbells:1.41,h_bellman:1.41,h_rivernames:1.41,h_chapelinverted:3.16}/* per-track level: 1.41 = +3 dB, 3.16 = +10 dB */;let rmus=null;const rmRetry={};
-function loadRoomMusic(L){if(!L.roomAudio||!ac)return;const want=[...new Set([...Object.values(L.roomAudio),L.bossAudio,...(L.extraMusic||[])].filter(Boolean))].filter(n=>!SAMPLES[n]);loadList(want.map(n=>[n,musUrl(n)]));}
+function loadRoomMusic(L){if(!L.roomAudio||!ac)return;if(LAZY)return;const want=[...new Set([...Object.values(L.roomAudio),L.bossAudio,...(L.extraMusic||[])].filter(Boolean))].filter(n=>!SAMPLES[n]);loadList(want.map(n=>[n,musUrl(n)]));}
 /* a boss with its own track (def.bossMusic): silence while its wake voice-over plays, then its music; other bosses use the level's bossAudio */ function bossWant(L){const g=enemies&&enemies.find(e=>e.def.guardian&&!e.dead&&e.alert&&e.def.bossMusic);if(!g)return L.bossAudio;if(g.def.wakeVo&&SAMPLES[g.def.wakeVo]&&(!g.voDone||now()<voHold))return '__hold';return g.def.bossMusic;} function roomMusStop(){if(!rmus)return;const r=rmus;rmus=null;try{r.g.gain.cancelScheduledValues(now());r.g.gain.setTargetAtTime(0,now(),0.5);setTimeout(()=>{try{r.s.stop();r.g.disconnect();}catch(e){}},2500);}catch(e){}}
 function roomMusPlay(n){if(rmus&&rmus.n===n)return;roomMusStop();const s=ac.createBufferSource(),g=G(0);s.buffer=SAMPLES[n];s.loop=true;if(MUS_LOOP[n]){s.loopStart=MUS_LOOP[n];s.loopEnd=SAMPLES[n].duration;}s.connect(g);let wb=null;if(MUS_WRAP[n]){wb=G(MUS_WRAP[n]*settings.mvol/5);g.connect(wb);wb.connect(sfxBus);}else g.connect(midiBus);s.start(now()+0.05);g.gain.setTargetAtTime(MUS_GAIN*(MUS_TRIM[n]||1),now()+0.3,0.6);rmus={n,s,g,wb};}
 function midiTick(){if(!midiBus)return;if((state==='menu'||state==='dead'||state==='won')&&sceneBed)bedStop();if(!settings.midi||state==='menu'){stopSampleMusic();roomMusStop();if(!settings.midi)return;}const bm=state==='play'&&!!enemies&&enemies.some(e=>e.def.guardian&&!e.dead&&e.alert);
@@ -799,6 +861,7 @@ function speak(text,interrupt=true,onEnd=null){if(!text)return;lastMsg=text;$('m
   if(onEnd&&(settings.sr||!('speechSynthesis' in window))){setTimeout(onEnd,Math.min(40000,1500+text.length*60));}
   if(settings.sr)return;
   if(!('speechSynthesis' in window))return;
+  try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}
   try{if(interrupt)speechSynthesis.cancel();const parts=text.length>150?(text.match(/[^.!?]+[.!?]+["')]*\s*|[^.!?]+$/g)||[text]).map(s=>s.trim()).filter(Boolean):[text];
     parts.forEach((pt,i)=>{const u=new SpeechSynthesisUtterance(pt);u.rate=1.25;u.lang='en-US';if(onEnd&&i===parts.length-1){let done=false;const fin=()=>{if(!done){done=true;onEnd();}};u.onend=fin;u.onerror=fin;setTimeout(fin,Math.min(60000,2500+text.length*85));}speechSynthesis.speak(u);});}catch(e){}}
 function hud(){if(!player)return;const w=WEAPONS[player.w];$('hud').textContent=`${LEVELS[lvl].label} · Health ${Math.max(0,Math.round(player.hp))} · ${w.name} ${w.ammo==='bullets'?'∞':player.ammo[w.ammo]} · Kills ${stats.kills}/${stats.total} · ${Math.round(progressPct()*100)}%`;}
@@ -863,7 +926,7 @@ function autoStop(msg){if(!autoT)return;clearInterval(autoT);autoT=null;settings
 function autoStart(){testMode=true;if(player&&LEVELS[lvl].episode==='bonus'){enemies.length=0;stats.total=0;}autoCues=settings.cues;settings.cues=false;simReset();
   autoT=setInterval(()=>{if(autoDone())return;if(state!=='play'||sceneOn||puzzle||ask||pulling||!player)return;autoWalk(player,performance.now());},60);}const sensNo=k=>{try{return localStorage.getItem('hsgScene_'+k)==='no';}catch(e){return false;}},sensSet=(k,v)=>{try{localStorage.setItem('hsgScene_'+k,v);}catch(e){}},sensGet=k=>{try{return localStorage.getItem('hsgScene_'+k);}catch(e){return null;}};
 function askScene(W){const P=player;sceneOn=true;holdMove=0;const say=()=>speak(W.text+' '+(lastInput==='keys'?'Press the up arrow for yes, or the down arrow for no.':'Swipe up with one finger for yes, or down with one finger for no.'));
-  ask={say,t0:now(),answer(yes){if(now()-this.t0<3)return;ask=null;sceneOn=false;try{SND.confirm();}catch(e){}sensSet(W.key,yes?'yes':'no');speak(yes?'Continuing.':'These scenes will be skipped.',false);}};say();}
+  ask={say,t0:performance.now()/1000,answer(yes){if(performance.now()/1000-this.t0<3)return;ask=null;sceneOn=false;try{SND.confirm();}catch(e){}sensSet(W.key,yes?'yes':'no');speak(yes?'Continuing.':'These scenes will be skipped.',false);}};say();}
 let emDoneAt={},emStartAt={},pulling=false,testMode=false,stingEnd=0,sceneOn=false,sceneBed=null;
 function step(sign,dOv,forced){if(player.slip||pulling||(sceneOn&&!forced)||(DM&&player.dmDead))return;const P=player,d=dOv!==undefined?dOv:(sign>0?P.dir:(P.dir+2)%4),nx=P.x+DIRS[d][0],ny=P.y+DIRS[d][1],t=now();
   if(grid[ny][nx]){SND.bump(sfxBus,t);vib(30);P.moveCD=0.4*(isNM()?1+NM.inj*1.2:1);if(isNM()&&NM.inj>0.5)NM.lurch=Math.min(1.2,NM.lurch+0.35);if(sign>0&&!autoOn()&&LEVELS[lvl].autoturnOff&&!P.autoHint){P.autoHint=1;if(!tipSeen('turnwall')){tipMark('turnwall');const gm=guideNow(),cue=gm==='wind'?'Turn toward the wind':gm==='pulse'?'Turn toward the pulse':'Turn toward the ticking';tutSay(lastInput==='keys'?cue+' with the arrow keys. Press L if lost.':cue+' by swiping left or right. To run, swipe up with one finger and keep your finger on the screen. Touch and hold without swiping if you get lost.');}}if(sign>0&&autoOn()){const rd=routeDir();if(rd>=0&&rd!==P.dir){P.autoDir=rd;P.autoT=0.2;}}return;}
@@ -1992,7 +2055,7 @@ function navIntroText(L){if(L.guideDefault){const g=guideNow();return g==='wind'
 function begin(cb){if(charAsk){charAsk.say();return;}if(!settings.pchar){askChar(()=>begin(cb));return;}startLevel(()=>{beginNow();if(cb)cb();});}
 function beginNow(){earReset();skipsLeft={easy:2,normal:1,hard:0}[settings.diff]??1;skipLvl=lvl;emDoneAt={};emStartAt={};pulling=false;bedStop();if(sceneOn)sceneEnd();clearTimeout(pendingT);roomMusStop();setTimeout(()=>loadRoomMusic(LEVELS[lvl]),0);pendingT=null;inputLock=0;rainHere=LEVELS[lvl].rainOff?false:settings.rain;loadLevel();setupFeatures();setupLocks();resetRooms();syncOpts();stopRain();if(LEVELS[lvl].musicOn&&(!settings.midi||settings.mvol===0)){if(settings.mvol===0){settings.mvol=5;MIDI_VOL=0.04*settings.mvol;}setMusic(true);}MID.step=0;MID.next=0;MID.key=undefined;stopSampleMusic();startInv=invOf(player);state='play';ckApply();const L=LEVELS[lvl];
   {const T=L.startThunder;if(T&&settings.atmo&&Math.random()<(window.EC_THUNDER??T.chance)){const P0=player,L0=lvl;setTimeout(()=>{if(state==='play'&&lvl===L0&&player===P0&&SAMPLES[T.n]){const b=(P0.dir+2)%4;playSample(T.n,spot(P0.x+DIRS[b][0]*T.back,P0.y+DIRS[b][1]*T.back,false),{g:T.g});}},rnd(...T.delay)*1000);}}
-  const first=!introSeen(L);if(first)introMark(L);const it=first?L.intro:'';const nv=navIntro(L),lostTip=!tipSeen('lost');if(lostTip)tipMark('lost');speak(`${L.episode==='main'?`${L.label} of ${MAIN_N}. `:''}${L.name}. ${it} ${nv}${lostTip?' Touch and hold one finger if you get lost. Tap with four fingers for help.':''}`.replace(/\s+/g,' ').trim());if(ckMsg)speak(ckMsg);tutUntil=0;if(L.echoes){const n=(L.label+L.name+it+nv).length;tutUntil=performance.now()+2500+n*75;}}
+  const first=!introSeen(L);if(first)introMark(L);const it=first?L.intro:'';const nv=navIntro(L),lostTip=!tipSeen('lost');if(lostTip)tipMark('lost');speak(`${L.episode==='main'?`${L.label} of ${MAIN_N}. `:''}${L.name}. ${it} ${nv}${lostTip?(lastInput==='touch'?' Swipe up with one finger to take a step, or swipe up and hold to keep walking. A step cuts this short.':'')+' Touch and hold one finger if you get lost. Tap with four fingers for help.':''}`.replace(/\s+/g,' ').trim());if(ckMsg)speak(ckMsg);tutUntil=0;{const n=(L.label+L.name+it+nv).length;tutUntil=performance.now()+2500+n*75;}}
 const introKey=L=>'hsgIntro_'+L.name.replace(/\W+/g,'_');
 const introSeen=L=>{try{return localStorage.getItem(introKey(L))==='1';}catch(e){return false;}};
 const introMark=L=>{try{localStorage.setItem(introKey(L),'1');}catch(e){}};
@@ -2026,7 +2089,7 @@ function stopFire(){if(player)player.firing=false;}
 
 let last=0;
 function loop(ts){requestAnimationFrame(loop);const dt=Math.min(0.05,(ts-last)/1000||0);last=ts;if(!ac||state==='paused'||state==='menu')return;
-  updateListener(dt);midiTick();coldWalkTick();if(state!=='play')return;stats.time+=dt;const P=player;
+  updateListener(dt);midiTick();coldWalkTick();if(state!=='play')return;lazyTick(dt);stats.time+=dt;const P=player;
   P.cd-=dt;P.moveCD-=dt;P.switchT-=dt;
   if(P.autoT>0){P.autoT-=dt;if(P.autoT<=0&&state==='play'){P.dir=P.autoDir;SND.turn(sfxBus,now());wrongT=0;buzzT=0;idleT=0;}}
   if(holdMove&&P.moveCD<=0&&!puzzle)step(holdMove);
@@ -2147,8 +2210,12 @@ const surface=$('surface');
 const T={tgt:null,map:new Map(),ends:[],maxF:0,start:0,acted:false,second:false,lastTapEnd:0,single:null,long:null,single2:null,last2:0};
 function delta(){let sx=0,sy=0,n=0;for(const v of T.map.values()){sx+=v.x-v.x0;sy+=v.y-v.y0;n++;}for(const v of T.ends){sx+=v[0];sy+=v[1];n++;}return n?[sx/n,sy/n]:[0,0];}
 function dirOf(dx,dy){return Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');}
-function oneSwipe(d){if(charAsk){charAsk.pick(d);return;}if(dmAsk){dmAskInput(d);return;}if(DM&&state==='dmintro'){if(d==='up')speak(DM_INTRO_FULL(DM.n,LEVELS[lvl].name),true);return;}if(state==='overlay'){if(optAsk){if(d==='up')optAsk.answer(true);else if(d==='down')optAsk.answer(false);else optAsk.say();return;}menuFocus(menuI+(d==='right'||d==='down'?1:-1));return;}if(state!=='play')return;if(ask){if(d==='up')ask.answer(true);else if(d==='down')ask.answer(false);else if(now()-ask.t0>2)ask.say();return;}if(puzzle){pzInput(d);return;}if(d==='up'){holdMove=1;if(player.moveCD<=0)step(1);}else if(d==='down'){holdMove=-1;if(player.moveCD<=0)step(-1);}else sideKey(d==='left'?-1:1);}
-surface.addEventListener('touchstart',e=>{if(state==='console'||(e.target&&e.target.closest&&e.target.closest('#console')))return;e.preventDefault();lastInput='touch';if(ac&&ac.state==='suspended'&&state!=='paused')ac.resume();
+function oneSwipe(d){if(charAsk){charAsk.pick(d);return;}if(dmAsk){dmAskInput(d);return;}if(DM&&state==='dmintro'){if(d==='up')speak(DM_INTRO_FULL(DM.n,LEVELS[lvl].name),true);return;}if(state==='overlay'){if(optAsk){if(d==='up')optAsk.answer(true);else if(d==='down')optAsk.answer(false);else optAsk.say();return;}menuFocus(menuI+(d==='right'||d==='down'?1:-1));return;}if(state!=='play')return;if(ask){if(d==='up')ask.answer(true);else if(d==='down')ask.answer(false);else if(performance.now()/1000-ask.t0>2)ask.say();return;}if(puzzle){pzInput(d);return;}if(d==='up'){holdMove=1;if(player.moveCD<=0)step(1);}else if(d==='down'){holdMove=-1;if(player.moveCD<=0)step(-1);}else sideKey(d==='left'?-1:1);}
+/* iPhone: the audio context can be 'suspended' or 'interrupted' (a call, Siri, another app's audio); try to wake it on every touch start and end */
+function wakeAudio(){if(ac&&ac.state!=='running'&&state!=='paused'&&state!=='menu'){try{const r=ac.resume();if(r&&r.catch)r.catch(()=>{});}catch(e){}
+  /* if the phone still won't let the sound run, say so with the speech voice (which still works), at most every 20 s, so a silent game isn't mistaken for a stuck one */
+  setTimeout(()=>{if(ac.state!=='running'&&state!=='paused'&&state!=='menu'&&performance.now()-(wakeAudio.warn||-1e9)>20000){wakeAudio.warn=performance.now();speak("Your phone has paused the game's sound, so you won't hear your steps. Tap the screen again. If the sound stays off, check that no other app is playing audio, or close this page and open it again.",false);}},800);}}
+surface.addEventListener('touchstart',e=>{if(state==='console'||(e.target&&e.target.closest&&e.target.closest('#console')))return;e.preventDefault();lastInput='touch';wakeAudio();
   for(const t of e.changedTouches)T.map.set(t.identifier,{x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY});
   if(e.touches.length===1&&e.changedTouches.length===1&&T.map.size===1){
     const tnow=performance.now();T.maxF=1;T.start=tnow;T.tgt=e.target;T.acted=false;T.second=false;T.ends=[];
@@ -2160,7 +2227,7 @@ surface.addEventListener('touchmove',e=>{if(state==='console'||(e.target&&e.targ
   if(T.acted||T.second||T.maxF!==1||performance.now()-T.start<70)return;const [dx,dy]=delta();
   if(Math.hypot(dx,dy)>40){T.acted=true;clearTimeout(T.long);oneSwipe(dirOf(dx,dy));}
 },{passive:false});
-function touchEnd(e){if(state==='console'||(e.target&&e.target.closest&&e.target.closest('#console')))return;e.preventDefault();if(state!=='menu'&&!fsEl())goFull();for(const t of e.changedTouches){const v=T.map.get(t.identifier);if(v){T.ends.push([t.clientX-v.x0,t.clientY-v.y0]);T.map.delete(t.identifier);}}
+function touchEnd(e){if(state==='console'||(e.target&&e.target.closest&&e.target.closest('#console')))return;e.preventDefault();wakeAudio();if(state!=='menu'&&!fsEl())goFull();for(const t of e.changedTouches){const v=T.map.get(t.identifier);if(v){T.ends.push([t.clientX-v.x0,t.clientY-v.y0]);T.map.delete(t.identifier);}}
   if(e.touches.length>0)return;T.map.clear();clearTimeout(T.long);holdMove=0;
   if(T.second){stopFire();T.second=false;T.lastTapEnd=0;return;}
   if(T.acted)return;
@@ -2216,12 +2283,14 @@ document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();
 
 /* ================= START ================= */
 fillLevels();
+{const pc=$('pchar');if(pc){pc.value=settings.pchar||'';pc.addEventListener('change',()=>setChar(pc.value));}}
 let wakeLock=null;async function lockScreen(){try{wakeLock=await navigator.wakeLock?.request('screen');}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&state!=='menu')lockScreen();else if(state==='play')togglePause();});
 document.querySelectorAll('button[data-diff]').forEach(b=>b.addEventListener('click',()=>{
   settings.diff=b.dataset.diff;skipLvl=-1;lkKeep=null;dmEnd(true);settings.sr=$('srmode').checked;lvl=+$('lvl').value||0;startInv=null;
   if(!ac){initAudio();loadLevel();initWorldSounds();initMidi();requestAnimationFrame(loop);}else loadLevel();
   ac.resume();lockScreen();goFull();
+  if(!ac._wk){ac._wk=1;ac.addEventListener('statechange',()=>{if(ac.state!=='running'&&document.visibilityState==='visible')wakeAudio();});}
   $('menu').hidden=true;surface.hidden=false;$('msg').setAttribute('aria-live',settings.sr?'assertive':'off');surface.focus();
   updateListener(0);ov.hidden=true;con.hidden=true;syncOpts();
   const go=()=>startLevel(()=>{if(introSeen(LEVELS[lvl])&&settings.pchar){beginNow();return;}state='ready';$('msg').textContent='';speak(settings.sr?'Ready. Press Enter to begin. Press H at any time for help.':'Ready. Put on headphones. If your screen reader is on, turn it off now. Then double tap anywhere to begin, or press Enter on a keyboard.');});
