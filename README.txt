@@ -822,3 +822,11 @@ Test 48 (Dec 27, Dave picked parts 2 and 5 of samples/inverted-nave-doors-sample
 - The Inverted Nave's "dead" moan (u_dead) no longer starts at steps 251-262 (the entry) or 285-320 (the way to the exit door): new random-emitter option quiet [[from,to],...].
 - Emitter option after now takes [sound, gain, gap, offset] (gap may be negative).
 - In-game recording: samples/inverted-nave-doors-in-game-test48.mp3 (entry at 1.6 s, exit at 14.4 s). The wind stands about 5 dB over the nave's own sound at the entry, and is the loudest thing at the exit.
+
+TEST 49 (December 28, 2026), from Dave's notes on test 48
+- The Sealed Door and The Reaching Dead: George now says the controls every time (keys or touch, whichever you used last). On a phone one tap fires inside a puzzle (it did nothing before; only a double tap fired). Space and Enter now fire in these puzzles too (they only replayed before). The bolts sit wider apart (2.3 squares) and closer, and your side-step sounds on the side you moved to. Bolt window 3 / 2.2 / 1.5 s (was 2 / 1.5 / 1). In the crypt, the slab is right beside you on your side and across the passage on the other; window 2.6 / 2.0 / 1.4 s.
+- Beneath Salvation intro: it only played on the first-ever visit (saved in the browser), so after one play it never came back. The level now has introAlways: it plays every time you arrive, but not after a death.
+- Ammo: new level field diffItems. Haunted Salvation +15 pickups along the route (11 shells, 4 grenades), plus on Easy only 4 shells and 3 grenades, with 2 shells and 2 grenades just before the Bishop. Beneath Salvation +12 (6 shells, 3 nails, 3 grenades), plus 1 shells and 1 grenades on Easy before the Bellman.
+- Drowned Bellman on Easy: he used Easy's boss cut (60%, 780 HP). Now easyHard only applies to the Heart (easyHard.only), the Bellman has 1050 HP / 450 after the knockdown on Easy (easyBoss), and his blows hit harder on Easy near him (easyFight, steps 150-186, 0.55 instead of 0.3).
+- New Beneath puzzles (Dave said yes): The Last Burning Soul (kind burnsoul, replaces soulecho) and Right the Hymn (kind righthymn, replaces hymn; the bells toll backwards by reversing x_bell1-3 in the game, no new files). Old puzzle code kept, unused.
+- George: 5,560 lines.
