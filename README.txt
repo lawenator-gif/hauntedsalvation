@@ -924,3 +924,11 @@ Test 55 (Jan 1)
 - The player stops at the door slam, so the preview can't run on to a "level complete".
 - Loading: a level's first stretch of sounds (about 60 steps) now loads first, and play waits for it, however long that takes ("Still loading the sounds for the first rooms."); the rest loads on in the background. On a slow connection the preview's foyer used to start before its rain arrived.
 - Derelict Estate preview: items make no sound (no beacon while you're near, no chime as you take one); George still says what you picked up. The three Salvation levels are unchanged.
+
+Test 56 (January 1, 2027)
+- The Bellman is now the church's sexton. George's Bell Tower intro, the Belfry story and the line after the Drowned Bellman falls are new recordings; Story so far uses them.
+- New Bellman stand-in line bt_bellman9 "I rang their bell. I dug their graves. Now they will kneel to me." plays on the stair, 1.1 s before "They were promised heaven. I was promised a throne."
+- George says "Bellman" everywhere he used to say "Bellringer" (47 new George lines). Help text too.
+- The Bellman's stair lines come down the middle of the shaft (level with you, following you), over the wind: rain, wind, the stair ambience and the tolls dip under him; thunder and the bell wait; the heartbeat is never ducked. Placement is a property of the slot (pos / voicePos), so Dave's recordings will play the same way. His Cloister and Sanctuary lines now come from above you toward the tower instead of from the far-off bell.
+- George lines longer than 7.5 s no longer end early (the Belfry story let the Bellman wake mid-line).
+- The Bell Tower's winding stair is marble, every flight and landing from the tower door to the Belfry door, with the marble staircase steps from Buried Recollections (ft_stair, the same recording, already credited). Shell casings there ring on a hard floor. The Belfry and the other levels are unchanged.
