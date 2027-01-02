@@ -1012,3 +1012,8 @@ Test 66 (Dave's notes after playing test 65)
 - The Heart of Salvation's teleport (once, at 15% health) now says where it landed, from where it really is: "The Heart of Salvation comes closer. It is behind you, on your left, 2 steps away." The fight dips under the line, its shots in flight are cleared, and it waits 3.5 s before attacking again.
 - Salvation's Bell Tower: the door sound at the start of the level (an old castle_door emitter beside the start, from before the rebuild) is gone. The Great Sanctuary doors still slam.
 
+Test 67
+- Beneath Salvation, Easy only: two more boxes of shells (16) on the path just before the Heart of Salvation's door (steps 372 and 380), for its 1,500 health.
+- The start page's "Send announcements to my screen reader" box no longer comes back ticked by itself (browsers restored it on reload or Back, which silenced George).
+- The left/right split Dave heard after the Balcony fall could not be reproduced (gun centred, enemies where they are, listener following you); Dave thinks it's his headphones.
+
